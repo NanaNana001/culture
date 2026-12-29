@@ -72,4 +72,39 @@ function vocabQuestion(){let q=vQuestions[vQ],pool=Object.values(vocab).flat().f
 }
 function vocabNext(){vQ++;if(vQ>=vQuestions.length){$('app').innerHTML='<div class="card"><h2>Quiz terminé !</h2><button onclick="vocabQuiz()">Rejouer</button><button onclick="vocabHome()">Retour</button></div>'}else vocabQuestion()}
 const vn=document.createElement('button');vn.id='nav6';vn.textContent='Enrichir mon vocabulaire';vn.onclick=vocabOpen;$('nav').append(vn);
+
+// Fiches enrichies : les données existantes sont conservées.
+const additions=[
+['Nuancé','Qui tient compte de plusieurs aspects','Je suis plus nuancée sur ce sujet.','mesuré, subtil, pondéré','Partout','Pour exprimer une opinion sans excès'],
+['Impétueux','Qui agit avec une énergie difficile à contenir','Sa réaction était impétueuse.','fougueux, ardent, emporté','Partout','Pour décrire une réaction vive'],
+['Pragmatique','Qui privilégie les solutions concrètes','Soyons pragmatiques.','pratique, réaliste, concret','Partout','Pour défendre une approche efficace'],
+['Ambivalent','Qui éprouve des sentiments contradictoires','Je suis ambivalente à ce sujet.','partagé, hésitant','Partout','Pour exprimer une hésitation intérieure'],
+['Exacerber','Rendre plus intense, souvent négatif','Cette remarque risque d’exacerber les tensions.','accentuer, aggraver, intensifier','Partout','Pour parler d’un conflit ou d’une tension'],
+['Éluder','Éviter habilement une question ou une difficulté','Il a éludé ma question.','esquiver, éviter, contourner','Partout','Pour parler d’une réponse évitée'],
+['Corroborer','Confirmer une affirmation par un élément supplémentaire','Les faits corroborent mon analyse.','confirmer, étayer, appuyer','Au travail, en débat','Pour renforcer un argument'],
+['Concéder','Admettre quelque chose malgré une réserve','Je te concède ce point.','admettre, reconnaître, accorder','Partout','Pour exprimer un désaccord mesuré'],
+['Désinvolte','Qui manque de sérieux ou de considération','J’ai trouvé son attitude désinvolte.','nonchalant, cavalier, négligent','Partout','Pour critiquer une attitude'],
+['Bienveillant','Qui manifeste une disposition favorable envers autrui','Merci pour ton écoute bienveillante.','attentionné, compréhensif, prévenant','Partout','Pour valoriser une attitude respectueuse'],
+['Assertif','Qui exprime ses besoins et opinions avec assurance et respect','J’essaie d’être plus assertive.','affirmé, assuré, ferme','Partout','Pour parler d’une communication équilibrée'],
+['Suranné','Qui paraît démodé ou d’une autre époque','Cette expression me semble surannée.','désuet, vieilli, démodé','Partout','Pour décrire une idée ou un style'],
+['Prépondérant','Qui a une importance supérieure','La confiance joue un rôle prépondérant.','dominant, majeur, déterminant','Partout','Pour souligner l’importance d’un facteur']
+];
+const extra='🗣️ Pour s’exprimer avec assurance';
+vocab[extra]=additions;
+function vocabArg(c){return JSON.stringify(c).replace(/"/g,'&quot;')}
+vocabList=function(c){vocabCat=c;vocabMode='list';page=6;
+$('app').innerHTML=`<div class="card"><button onclick="vocabHome()">← Toutes les catégories</button><h2>${esc(c)}</h2><p>${vocab[c].length} fiches</p></div>`+vocab[c].map((w,i)=>`<div class="card"><h3>${esc(w[0])}</h3><p>${esc(w[1])}.</p><button onclick="vocabDetail(${vocabArg(c)},${i})">Voir la fiche →</button></div>`).join('')};
+vocabDetail=function(c,i){const w=vocab[c][i],key=vocabKey(c,i),known=saved.vocabWords.includes(key);vocabCat=c;vocabIndex=i;vocabMode='detail';page=6;
+const examples={
+'Pertinent':['Ton observation est pertinente.','Votre remarque est pertinente et mérite d’être approfondie.'],
+'Ubuesque':['Franchement, cette situation est ubuesque !','La gestion de ce dossier est devenue ubuesque.'],
+'Ébranlée':['Cette annonce m’a profondément ébranlée.','Ses paroles ont ébranlé mes certitudes.'],
+'Concéder':['Je te concède que ton argument est convaincant.','Je vous concède ce point, mais je reste en désaccord sur la conclusion.'],
+'Éluder':['Tu as complètement éludé ma question.','Je ne souhaite pas éluder ce problème.'],
+'Corroborer':['Ce témoignage vient corroborer ses propos.','Les données disponibles corroborent notre analyse.']
+};
+const ex=examples[w[0]]||[w[2]];
+$('app').innerHTML=`<div class="card"><button onclick="vocabList(${vocabArg(c)})">← ${esc(c)}</button><h2>${esc(w[0])}</h2><div class="actions"><button id="listenWord">🔊 Écouter</button><button onclick="vocabToggle()">${known?'★ Appris':'☆ Marquer comme appris'}</button></div><h3>Définition</h3><p>${esc(w[1])}.</p><h3>Synonymes</h3><p>${esc(w[3])}</p><small>Les synonymes sont proches, mais pas toujours interchangeables.</small><h3>Quand l’utiliser ?</h3><p>${esc(w[4])}.</p><h3>Comment l’utiliser ?</h3><p>${esc(w[5])}</p><h3>Exemples de conversation</h3>${ex.map(e=>`<p>« ${esc(e)} »</p>`).join('')}<h3>À toi de jouer</h3><textarea id="vphrase" placeholder="Écris ta propre phrase…"></textarea><button onclick="vocabCheck()">Vérifier la présence du mot</button><div id="vf"></div><div class="actions">${i>0?`<button onclick="vocabDetail(${vocabArg(c)},${i-1})">← Précédent</button>`:''}${i+1<vocab[c].length?`<button onclick="vocabDetail(${vocabArg(c)},${i+1})">Suivant →</button>`:''}</div></div>`;
+$('listenWord').onclick=()=>speak(w[0]+'. '+w[1]+'. '+w[2])};
+
 </script></body></html>
